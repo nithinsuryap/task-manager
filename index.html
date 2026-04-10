@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Task Manager</title>
+</head>
+<body>
+
+<h2>Task Manager</h2>
+
+<input id="taskInput" placeholder="Enter task">
+<button onclick="addTask()">Add</button>
+
+<ul id="taskList"></ul>
+
+<script>
+const API = "http://localhost:5000/tasks";
+
+// Fetch and display tasks
+async function fetchTasks() {
+    const res = await fetch(API);
+    const data = await res.json();
+
+    const list = document.getElementById("taskList");
+    list.innerHTML = "";
+
+    data.forEach(task => {
+        const li = document.createElement("li");
+
+        li.innerHTML = `
+            <input type="checkbox" ${task.completed ? "checked" : ""}
+                onclick="toggleTask(${task.id})">
+            ${task.title}
+            <button onclick="deleteTask(${task.id})">❌</button>
+        `;
+
+        list.appendChild(li);
+    });
+}
+
+// Add new task
+async function addTask() {
+    const input = document.getElementById("taskInput");
+    const title = input.value;
+
+    if (!title) {
+        alert("Enter a task");
+        return;
+    }
+
+    await fetch(API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title })
+    });
+
+    input.value = "";
+    fetchTasks();
+}
+
+// Toggle complete
+async function toggleTask(id) {
+    await fetch(API + "/" + id, {
+        method: "PATCH"
+    });
+
+    fetchTasks();
+}
+
+// Delete task
+async function deleteTask(id) {
+    await fetch(API + "/" + id, {
+        method: "DELETE"
+    });
+
+    fetchTasks();
+}
+
+// Load tasks on start
+fetchTasks();
+</script>
+
+</body>
+</html>
